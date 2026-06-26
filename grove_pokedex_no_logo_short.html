@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grove Pokédex</title>
+<style>
+:root{
+  --dex-red:#d71920;--dex-dark:#8f0e17;--dex-shadow:#5f0710;--screen:#dff7ef;--screen-dark:#7fb2a3;--ink:#172033;--muted:#53606f;--panel:#fff7ee;--line:#2b1114;--blue:#1ba7ff;--yellow:#ffd84d;--green:#39d36b;--black:#15151a;
+  font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink);background:radial-gradient(circle at top,#293241 0,#12151d 45%,#08090d 100%);
+}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(circle at 50% 0,#334155 0,#111827 44%,#05070b 100%);min-height:100vh}button,input,select{font:inherit}.app{max-width:1040px;margin:0 auto}
+.dex{position:relative;background:linear-gradient(145deg,#f33036 0%,var(--dex-red) 48%,#a80f18 100%);border:5px solid var(--line);border-radius:28px 28px 42px 42px;box-shadow:0 28px 55px rgba(0,0,0,.55), inset 0 6px 0 rgba(255,255,255,.25), inset 0 -10px 0 rgba(73,0,0,.25);padding:18px;overflow:hidden}
+.dex:before{content:"";position:absolute;left:0;right:0;top:82px;height:5px;background:#6f0810;box-shadow:0 3px 0 rgba(255,255,255,.18)}
+.dex:after{content:"";position:absolute;right:22px;top:105px;bottom:22px;width:16px;border-radius:12px;background:linear-gradient(90deg,#6f0810,#f94a50,#6f0810);opacity:.75}
+.topbar{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin-bottom:24px}.lens{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e4fbff 0 12%,#72dbff 16%,#168def 55%,#064b89 100%);border:5px solid #f3f4f6;box-shadow:0 0 0 3px #222,0 0 18px #55d9ff}
+.light{width:18px;height:18px;border-radius:50%;border:2px solid #3b1113;box-shadow:inset 0 2px 2px rgba(255,255,255,.7)}.red{background:#ff4553}.yellow{background:#ffd84d}.green{background:#3ddc69}.brand{margin-left:auto;color:#fff;font-weight:1000;letter-spacing:.08em;text-shadow:0 2px 0 #65070c;font-size:20px}
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:1fr 310px;gap:18px}.main-screen{background:linear-gradient(180deg,#f4f4ec,#d8d7c9);border:4px solid #2c2c31;border-radius:24px 24px 24px 52px;padding:16px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.45),0 10px 0 rgba(0,0,0,.18)}
+.screen{position:relative;background:linear-gradient(180deg,#e8fff5,#c5e8dc);border:4px solid #22312f;border-radius:18px;padding:14px;height:620px;overflow-y:auto;scrollbar-color:#22312f #c5e8dc;box-shadow:inset 0 0 22px rgba(22,110,89,.32)}
+.screen::-webkit-scrollbar{width:12px}.screen::-webkit-scrollbar-track{background:#c5e8dc;border-radius:999px}.screen::-webkit-scrollbar-thumb{background:#22312f;border-radius:999px;border:2px solid #c5e8dc}
+.screen:before{content:"";position:absolute;inset:0;border-radius:14px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.035),rgba(0,0,0,.035) 1px,transparent 1px,transparent 5px);pointer-events:none;mix-blend-mode:multiply}.screen>*{position:relative;z-index:1}
+.searchPanel{background:#6b0b12;border:3px solid #260609;border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:inset 0 3px 0 rgba(255,255,255,.12)}.search{display:flex;gap:8px}.search input{flex:1;min-width:0;border:3px solid #1e293b;border-radius:12px;padding:10px 12px;font-size:15px;outline:none;background:#e8fff5;color:#0f1f1b;box-shadow:inset 0 2px 8px rgba(0,0,0,.2)}.search input:focus{border-color:#1ba7ff}.search button{border:3px solid #111827;border-radius:12px;background:linear-gradient(#4ade80,#15803d);color:#fff;font-weight:1000;padding:11px 15px;cursor:pointer;text-shadow:0 1px 0 #064e3b;box-shadow:0 4px 0 #0f4b25}.search button:active{transform:translateY(3px);box-shadow:0 1px 0 #0f4b25}.hint,.note{font-size:12px;color:#40554e;margin-top:8px;line-height:1.35}.msg{display:none;margin:10px 0 0;padding:10px;border-radius:12px;background:#fee2e2;color:#991b1b;font-weight:800;border:2px solid #7f1d1d}
+.card{display:none}.top{display:grid;grid-template-columns:152px 1fr;gap:15px;align-items:center}.spriteWrap{background:radial-gradient(circle,#f8fffb 0,#bfe4d6 75%);border:4px solid #263633;border-radius:18px;display:flex;align-items:center;justify-content:center;min-height:152px;box-shadow:inset 0 0 16px rgba(0,0,0,.22)}.sprite{width:138px;height:138px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 7px 5px rgba(0,0,0,.22))}.title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.name{font-size:31px;font-weight:1000;text-transform:capitalize;line-height:1}.num{font-weight:1000;color:#35534b}.sub{color:#40554e;margin-top:5px;font-weight:700}.row{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.pill{padding:6px 10px;border-radius:999px;color:white;font-weight:1000;text-transform:capitalize;font-size:12px;border:2px solid rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.ability{background:#e0e7ff;color:#25256d;padding:6px 10px;border-radius:999px;text-transform:capitalize;font-size:12px;font-weight:900;border:2px solid #6366f1}.hidden{background:#fff1b8;color:#7a4a00;border-color:#f59e0b}.abilityDesc{margin-top:9px;display:grid;gap:7px}.abilityDescItem{background:rgba(255,255,255,.72);border:2px solid rgba(37,37,109,.22);border-radius:11px;padding:8px;font-size:12px;line-height:1.35}.abilityDescItem b{display:flex;gap:7px;align-items:center;text-transform:capitalize;color:#25256d;margin-bottom:3px}.abilityDescItem .tag{font-size:10px;color:#7a4a00;font-weight:1000;text-transform:uppercase;background:#fff1b8;border:1px solid #f59e0b;border-radius:999px;padding:1px 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}.box{border:3px solid #21312e;border-radius:15px;padding:11px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 11px rgba(255,255,255,.45)}.box h2{font-size:16px;margin:0 0 9px;text-transform:uppercase;letter-spacing:.05em;color:#243b36}.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fact{background:rgba(255,255,255,.75);border:2px solid rgba(20,50,44,.2);border-radius:11px;padding:8px;font-weight:800}.fact b{display:block;font-size:11px;color:#4b635d;margin-bottom:2px;text-transform:uppercase}.stats{display:grid;gap:7px}.stat{display:grid;grid-template-columns:54px 35px 1fr;gap:8px;align-items:center}.statName{font-weight:1000}.statVal{text-align:right;font-weight:1000}.bar{height:12px;background:#a7bdb5;border:2px solid #263633;border-radius:999px;overflow:hidden}.fill{height:100%;background:#22c55e;width:0}.bst{margin-top:9px;font-weight:1000;text-align:right;color:#1f3d35}.matchup{display:flex;gap:5px;flex-wrap:wrap}.chip{font-size:11px;font-weight:1000;border-radius:999px;padding:5px 7px;text-transform:capitalize;background:#eef5f1;border:1px solid rgba(0,0,0,.18)}.x4{background:#7f1d1d;color:#fff}.x2{background:#fee2e2;color:#991b1b}.x05{background:#dcfce7;color:#166534}.x025{background:#14532d;color:#fff}.x0{background:#374151;color:#fff}.movesControls{display:grid;grid-template-columns:1fr 140px;gap:8px;margin-bottom:10px}.movesControls input,.movesControls select{border:2px solid #263633;border-radius:10px;padding:9px;font-size:13px;background:#f7fff9}.moves{max-height:240px;overflow:auto;border-top:2px solid rgba(38,54,51,.35)}.move{display:grid;grid-template-columns:1.2fr 90px 80px 65px 65px 1fr;gap:8px;padding:7px 3px;border-bottom:1px solid rgba(38,54,51,.18);align-items:center;font-size:12px;cursor:pointer}.move:hover{background:rgba(255,255,255,.45)}.moveHead{font-weight:1000;color:#40554e;position:sticky;top:0;background:#dff7ef;cursor:default}.moveName{text-transform:capitalize;font-weight:900}.moveDetail{grid-column:1/-1;background:rgba(255,255,255,.72);border:2px solid rgba(20,50,44,.25);border-radius:10px;padding:9px 10px;margin-top:3px;line-height:1.4}.moveDetail .moveMeta{margin:0 0 6px}.moveDetailText{font-size:12px;color:#243b36}.evo{display:grid;gap:10px}.evoPath{display:flex;gap:10px;align-items:center;overflow-x:auto;padding:2px 0 5px}.evoCard{border:2px solid rgba(20,50,44,.25);background:rgba(255,255,255,.7);border-radius:12px;padding:7px;min-width:104px;text-align:center;cursor:pointer;font-weight:1000;text-transform:capitalize;flex:0 0 auto}.evoCard:hover{background:#fff}.evoCard img{width:58px;height:58px;object-fit:contain;display:block;margin:0 auto 2px}.arrow{color:#4b635d;font-weight:1000;font-size:20px;flex:0 0 auto}.flavorBox,.movesBox{margin-top:12px}.flavorText{background:rgba(255,255,255,.65);border:2px solid rgba(20,50,44,.18);border-radius:11px;padding:10px;line-height:1.45;color:#243b36;font-weight:650}.spriteTools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;justify-content:center}.cryArea{display:flex;justify-content:center;margin-top:8px}.spriteBtn,.cryBtn{border:2px solid #263633;border-radius:999px;background:#f8fff9;color:#263633;font-weight:1000;padding:5px 8px;font-size:11px;cursor:pointer}.cryBtn{font-size:13px;padding:7px 13px;box-shadow:0 3px 0 rgba(0,0,0,.25)}.spriteBtn.active,.cryBtn:active{background:#263633;color:#e8fff5}.moveInspect{margin-top:10px;background:rgba(255,255,255,.72);border:2px solid rgba(20,50,44,.25);border-radius:12px;padding:10px;font-size:12px;line-height:1.4}.moveInspect h3{margin:0 0 6px;text-transform:capitalize}.moveMeta{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0}
+.side{display:flex;flex-direction:column;gap:14px}.controlPanel{background:linear-gradient(180deg,#c81620,#9b0e17);border:4px solid #2b080b;border-radius:22px;padding:14px;box-shadow:inset 0 4px 0 rgba(255,255,255,.18)}.blackScreen{background:#17191f;border:4px solid #08090d;border-radius:14px;padding:14px;color:#80ffb0;min-height:112px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;box-shadow:inset 0 0 18px rgba(0,255,130,.18)}.blackScreen b{display:block;color:#d6ffe3;margin-bottom:8px}.buttons{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.btnDeco{height:32px;border-radius:10px;background:linear-gradient(#3155ff,#172a99);border:3px solid #070a28;box-shadow:0 4px 0 #070a28}.btnDeco:nth-child(2){background:linear-gradient(#ffd84d,#d69b00)}.btnDeco:nth-child(3){background:linear-gradient(#52ef7d,#15803d)}.btnDeco:nth-child(4){background:linear-gradient(#f87171,#991b1b)}.dpad{width:108px;height:108px;margin:8px auto 0;position:relative}.dpad:before,.dpad:after{content:"";position:absolute;background:#1f2937;border:3px solid #05070b;border-radius:10px;box-shadow:0 5px 0 #05070b}.dpad:before{left:36px;top:0;width:36px;height:108px}.dpad:after{left:0;top:36px;width:108px;height:36px}.source{font-size:12px;color:#ffd4d6;line-height:1.35}.type-normal{background:#A8A77A}.type-fire{background:#EE8130}.type-water{background:#6390F0}.type-electric{background:#F7D02C;color:#222}.type-grass{background:#7AC74C}.type-ice{background:#96D9D6;color:#222}.type-fighting{background:#C22E28}.type-poison{background:#A33EA1}.type-ground{background:#E2BF65;color:#222}.type-flying{background:#A98FF3}.type-psychic{background:#F95587}.type-bug{background:#A6B91A}.type-rock{background:#B6A136}.type-ghost{background:#735797}.type-dragon{background:#6F35FC}.type-dark{background:#705746}.type-steel{background:#B7B7CE;color:#222}.type-fairy{background:#D685AD}.loading .screen{animation:flicker .55s linear infinite alternate}@keyframes flicker{from{filter:brightness(.96)}to{filter:brightness(1.08)}}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{display:none}}@media(max-width:760px){body{padding:8px}.dex{padding:10px;border-width:3px}.top,.grid{grid-template-columns:1fr}.move{grid-template-columns:1fr 70px 68px 54px 54px}.move .method{display:none}.moveHead .method{display:none}.movesControls{grid-template-columns:1fr}.name{font-size:27px}.brand{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="dex">
+    <div class="topbar">
+      <div class="lens"></div>
+      <div class="light red"></div>
+      <div class="light yellow"></div>
+      <div class="light green"></div>
+      <div class="brand">MIRO DEX</div>
+    </div>
+    <div class="shell">
+      <main class="main-screen">
+        <section class="screen">
+          <div class="searchPanel">
+            <div class="search">
+              <input id="q" list="suggestions" placeholder="Search" autocomplete="off">
+              <datalist id="suggestions"></datalist>
+              <button id="go">SCAN</button>
+            </div>
+            <div id="msg" class="msg"></div>
+          </div>
+          <div id="card" class="card">
+            <div class="top">
+              <div>
+                <div class="spriteWrap"><img id="sprite" class="sprite" alt="Pokémon sprite"></div>
+                <div class="cryArea"><button class="cryBtn" id="cryBtn" type="button">🔊 Cry</button></div>
+                <div id="spriteTools" class="spriteTools"></div>
+                <audio id="cryAudio"></audio>
+              </div>
+              <div>
+                <div class="title"><div id="name" class="name"></div><div id="num" class="num"></div></div>
+                <div id="sub" class="sub"></div>
+                <div id="types" class="row"></div>
+                <div id="abilityDescriptions" class="abilityDesc"></div>
+              </div>
+            </div>
+            <div class="grid">
+              <div class="box"><h2>Base Stats</h2><div id="stats" class="stats"></div><div id="bst" class="bst"></div></div>
+              <div class="box"><h2>Details</h2><div id="facts" class="facts"></div></div>
+              <div class="box"><h2>Damage Taken</h2><div id="matchups"></div></div>
+              <div class="box"><h2>Evolution</h2><div id="evo" class="evo"></div></div>
+            </div>
+            <div class="box flavorBox"><h2>Pokédex Entry</h2><div id="flavor" class="flavorText"></div></div>
+            <div class="box movesBox"><h2>Moves</h2><div class="movesControls"><input id="moveSearch" placeholder="Filter moves"><select id="moveMethod"><option value="">All methods</option><option value="level-up">Level-up</option><option value="machine">TM / machine</option><option value="egg">Egg</option><option value="tutor">Tutor</option></select></div><div id="moves" class="moves"></div></div>
+          </div>
+        </section>
+      </main>
+      <aside class="side">
+        <div class="controlPanel">
+          <div class="blackScreen"><b>DEVICE STATUS</b><div>TRAINER: Grove</div><div>ID No: 9265 5317 9220</div><div>POKÉDEX: 1,025</div></div>
+          <div class="buttons"><div class="btnDeco"></div><div class="btnDeco"></div><div class="btnDeco"></div><div class="btnDeco"></div></div>
+          <div class="dpad"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+<script>
+const API='https://pokeapi.co/api/v2';
+const statNames={'hp':'HP','attack':'Atk','defense':'Def','special-attack':'SpA','special-defense':'SpD','speed':'Spe'};
+const allTypes=['normal','fire','water','electric','grass','ice','fighting','poison','ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy'];
+let currentMoves=[];let currentSprites={};
+const $=id=>document.getElementById(id);
+function clean(s){return String(s||'').toLowerCase().trim().replace(/\s+/g,'-').replace(/[’']/g,'').replace(/[^a-z0-9-]/g,'')}
+function title(s){return String(s||'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+function showMsg(t){$('msg').textContent=t;$('msg').style.display='block'}
+function hideMsg(){$('msg').style.display='none'}
+async function get(url){const r=await fetch(url);if(!r.ok)throw new Error('Not found');return r.json()}
+async function initSuggestions(){try{const data=await get(`${API}/pokemon?limit=20000`);const dl=$('suggestions');data.results.slice(0,3000).forEach(p=>{const o=document.createElement('option');o.value=p.name;dl.appendChild(o)})}catch(e){}}
+function pill(type){return `<span class="pill type-${type}">${type}</span>`}
+function englishAbilityText(a){
+ const short=a.effect_entries?.find(x=>x.language?.name==='en')?.short_effect;
+ const long=a.effect_entries?.find(x=>x.language?.name==='en')?.effect;
+ const flavor=a.flavor_text_entries?.find(x=>x.language?.name==='en')?.flavor_text;
+ return (short||flavor||long||'Description unavailable.').replace(/\f/g,' ').replace(/\n/g,' ');
+}
+async function renderAbilityDescriptions(abilities){
+ try{
+  const details=await Promise.all(abilities.sort((a,b)=>a.slot-b.slot).map(async a=>{
+   const data=await get(a.ability.url);
+   return {name:a.ability.name,hidden:a.is_hidden,text:englishAbilityText(data)};
+  }));
+  $('abilityDescriptions').innerHTML=details.map(a=>`<div class="abilityDescItem"><b>${title(a.name)} ${a.hidden?'<span class="tag">Hidden</span>':''}</b>${a.text}</div>`).join('');
+ }catch(e){$('abilityDescriptions').innerHTML='';}
+}
+function renderStats(stats){let bst=0;$('stats').innerHTML=stats.map(s=>{bst+=s.base_stat;const n=s.stat.name;const pct=Math.min(100,(s.base_stat/255)*100);return `<div class="stat"><div class="statName">${statNames[n]||title(n)}</div><div class="statVal">${s.base_stat}</div><div class="bar"><div class="fill" style="width:${pct}%"></div></div></div>`}).join('');$('bst').textContent=`BST: ${bst}`}
+function renderFacts(p,species){const gen=species?.generation?.name?title(species.generation.name):'Unknown';const flags=[];if(species?.is_legendary)flags.push('Legendary');if(species?.is_mythical)flags.push('Mythical');$('facts').innerHTML=`<div class="fact"><b>Height</b>${(p.height/10).toFixed(1)} m</div><div class="fact"><b>Weight</b>${(p.weight/10).toFixed(1)} kg</div><div class="fact"><b>Generation</b>${gen}</div><div class="fact"><b>Status</b>${flags.join(', ')||'Regular'}</div>`}
+async function renderMatchups(types){const mult=Object.fromEntries(allTypes.map(t=>[t,1]));for(const t of types){const data=await get(`${API}/type/${t}`);data.damage_relations.double_damage_from.forEach(x=>mult[x.name]*=2);data.damage_relations.half_damage_from.forEach(x=>mult[x.name]*=.5);data.damage_relations.no_damage_from.forEach(x=>mult[x.name]*=0)}
+ const groups=[[4,'4×','x4'],[2,'2×','x2'],[0.5,'½×','x05'],[0.25,'¼×','x025'],[0,'0×','x0']];
+ $('matchups').innerHTML=groups.map(([v,label,cls])=>{const arr=allTypes.filter(t=>mult[t]===v);return arr.length?`<div style="margin:7px 0"><b>${label}</b> <span class="matchup">${arr.map(t=>`<span class="chip ${cls}">${t}</span>`).join('')}</span></div>`:''}).join('')||'No modifiers found.'}
+function findEnglishFlavor(species){const f=species?.flavor_text_entries?.find(x=>x.language.name==='en');return f?f.flavor_text.replace(/\f/g,' ').replace(/\n/g,' '):''}
+async function renderEvolution(species){
+ try{
+  const chain=await get(species.evolution_chain.url);
+  const paths=[];
+  function walk(node,path){
+   const next=[...path,node.species.name];
+   if(node.evolves_to?.length){node.evolves_to.forEach(child=>walk(child,next));}
+   else{paths.push(next);}
+  }
+  walk(chain.chain,[]);
+  const spriteCache={};
+  async function evoCard(n,i){
+   if(!spriteCache[n]){
+    try{const p=await get(`${API}/pokemon/${n}`);spriteCache[n]=p.sprites.front_default||p.sprites.other?.['official-artwork']?.front_default||'';}catch(e){spriteCache[n]='';}
+   }
+   const img=spriteCache[n];
+   return `${i?'<span class="arrow">→</span>':''}<div class="evoCard" data-evo="${n}">${img?`<img src="${img}" alt="${title(n)}">`:''}<span>${title(n)}</span></div>`;
+  }
+  const rows=[];
+  for(const path of paths){
+   const cards=[];
+   for(let i=0;i<path.length;i++) cards.push(await evoCard(path[i],i));
+   rows.push(`<div class="evoPath">${cards.join('')}</div>`);
+  }
+  $('evo').innerHTML=rows.join('');
+ }catch(e){$('evo').textContent='Evolution unavailable.'}
+ $('flavor').textContent=findEnglishFlavor(species)||'No Pokédex entry available.';
+}
+async function getMoveDetail(name){try{const m=await get(`${API}/move/${name}`);const entry=(m.effect_entries||[]).find(e=>e.language?.name==='en');let effect=(entry?.short_effect||entry?.effect||'No description available.').replace(/\$effect_chance/g,m.effect_chance??'');return {type:m.type.name,power:m.power??'—',accuracy:m.accuracy??'—',pp:m.pp??'—',priority:m.priority??0,damage:m.damage_class.name,effect}}catch(e){return {type:'?',power:'—',accuracy:'—',pp:'—',priority:'—',damage:'?',effect:'Move description unavailable.'}}}
+async function buildMoves(moves){const limited=moves.slice().sort((a,b)=>a.move.name.localeCompare(b.move.name));openMove=null;currentMoves=await Promise.all(limited.map(async x=>{const methods=[...new Set(x.version_group_details.map(v=>v.move_learn_method.name))];const d=await getMoveDetail(x.move.name);return {name:x.move.name,methods,type:d.type,power:d.power,accuracy:d.accuracy,pp:d.pp,priority:d.priority,damage:d.damage,effect:d.effect}}));renderMoves()}
+let openMove=null;
+function renderMoves(){const term=clean($('moveSearch').value);const method=$('moveMethod').value;let list=currentMoves.filter(m=>(!term||m.name.includes(term))&&(!method||m.methods.includes(method)));$('moves').innerHTML=`<div class="move moveHead"><div>Move</div><div>Type</div><div>Class</div><div>Power</div><div>Acc.</div><div class="method">How learned</div></div>`+list.map(m=>`<div class="move" data-move="${m.name}"><div class="moveName">${title(m.name)}</div><div>${pill(m.type)}</div><div>${title(m.damage)}</div><div>${m.power}</div><div>${m.accuracy}</div><div class="method">${m.methods.map(title).join(', ')}</div>${openMove===m.name?`<div class="moveDetail"><div class="moveMeta"><span class="chip">PP: ${m.pp}</span><span class="chip">Priority: ${m.priority}</span></div><div class="moveDetailText">${m.effect}</div></div>`:''}</div>`).join('')}
+function inspectMove(name){openMove=openMove===name?null:name;renderMoves();}
+
+function collectSprites(p){const s=p.sprites||{};const o=s.other||{};const showdown=o.showdown||{};return {animated:showdown.front_default||'',front:s.front_default||'',shiny:s.front_shiny||'',back:s.back_default||''};}
+function renderSpriteTools(p){currentSprites=collectSprites(p);const entries=Object.entries(currentSprites).filter(([k,v])=>v);$('spriteTools').innerHTML=entries.map(([k,v],i)=>`<button class="spriteBtn ${i===0?'active':''}" data-sprite="${k}" type="button">${title(k)}</button>`).join('');const first=entries[0]?.[1]||'';$('sprite').src=first;$('cryAudio').src=p.cries?.latest||p.cries?.legacy||'';$('cryBtn').style.display=$('cryAudio').src?'inline-block':'none';}
+async function search(){hideMsg();$('card').style.display='none';document.body.classList.add('loading');const q=clean($('q').value);if(!q){showMsg('Type a Pokémon name or National Dex number.');return}try{const p=await get(`${API}/pokemon/${q}`);const species=await get(p.species.url);$('card').style.display='block';$('name').textContent=title(p.name);$('num').textContent=`#${String(p.id).padStart(4,'0')}`;$('sub').textContent=`Species: ${title(p.species.name)}`;renderSpriteTools(p);$('types').innerHTML=p.types.sort((a,b)=>a.slot-b.slot).map(x=>pill(x.type.name)).join('');await renderAbilityDescriptions(p.abilities);renderStats(p.stats);renderFacts(p,species);await Promise.all([renderMatchups(p.types.map(x=>x.type.name)),renderEvolution(species),buildMoves(p.moves)]);}catch(e){showMsg('Could not find that Pokémon. Try the PokeAPI form name, like goodra-hisui, ninetales-alola, charizard-mega-x, or type the National Dex number.')}finally{document.body.classList.remove('loading')}};
+$('go').addEventListener('click',search);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')search()});$('moveSearch').addEventListener('input',renderMoves);$('moveMethod').addEventListener('change',renderMoves);$('moves').addEventListener('click',e=>{const row=e.target.closest('[data-move]');if(row)inspectMove(row.dataset.move)});$('evo').addEventListener('click',e=>{const card=e.target.closest('[data-evo]');if(card){$('q').value=card.dataset.evo;search();}});$('spriteTools').addEventListener('click',e=>{const b=e.target.closest('[data-sprite]');if(!b)return;document.querySelectorAll('.spriteBtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('sprite').src=currentSprites[b.dataset.sprite];});$('cryBtn').addEventListener('click',()=>{$('cryAudio').currentTime=0;$('cryAudio').play().catch(()=>{})});initSuggestions();
+</script>
+</body>
+</html>
